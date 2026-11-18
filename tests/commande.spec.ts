@@ -36,3 +36,24 @@ test('Scénario 5 - le récapitulatif affiche le total des articles', async ({ b
 
   await Then('le récapitulatif affiche un total des articles de 39,98 $', () => boutique.leTotalDesArticlesEst(39.98));
 });
+
+test('Scénario 8 - passer une commande avec trois produits', async ({ boutique }) => {
+  await Given('je visualise le panier avec trois produits', async () => {
+    await boutique.ouvrirLaBoutique();
+    await boutique.seConnecter('standard_user');
+    await boutique.ajouterAuPanier('Sauce Labs Backpack');
+    await boutique.ajouterAuPanier('Sauce Labs Bike Light');
+    await boutique.ajouterAuPanier('Sauce Labs Bolt T-Shirt');
+    await boutique.consulterLePanier();
+    await boutique.laPastilleDuPanierIndique(3);
+  });
+
+  await When('je renseigne mes coordonnées et je termine la commande', async () => {
+    await boutique.commencerLaCommande();
+    await boutique.renseignerMesCoordonnees({ prenom: 'Toto', nom: 'Charly', codePostal: '38100' });
+    await boutique.validerMesCoordonnees();
+    await boutique.terminerLaCommande();
+  });
+
+  await Then('un message confirme que la commande est terminée', () => boutique.voitLaConfirmationDeCommande());
+});

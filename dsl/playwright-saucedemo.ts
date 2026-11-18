@@ -34,6 +34,10 @@ export class PlaywrightSauceDemo implements SauceDemo {
       .click();
   }
 
+  async supprimerDuPanier(produit: Produit) {
+    await this.page.getByRole('button', { name: 'Remove' }).click();
+  }
+
   async consulterLePanier() {
     await this.page.getByTestId('shopping-cart-link').click();
   }
@@ -52,12 +56,29 @@ export class PlaywrightSauceDemo implements SauceDemo {
     await this.page.getByTestId('continue').click();
   }
 
+  async terminerLaCommande() {
+    await this.page.getByTestId('finish').click();
+  }
+
+  async seDeconnecter() {
+    await this.page.getByRole('button', { name: 'Open Menu' }).click();
+    await this.page.getByRole('button', { name: 'Logout' }).click();
+  }
+
   async voitLaPageDeConnexion() {
     await expect(this.page.getByTestId('login-button')).toBeVisible();
   }
 
   async voitLeCatalogue() {
     await expect(this.page.getByTestId('title')).toHaveText('Products');
+  }
+
+  async voitLeProduitDansLePanier(produit: Produit) {
+    await expect(this.page.getByText(produit, { exact: true })).toHaveCount(1);
+  }
+
+  async voitLeProduitAbsentDuPanier(produit: Produit) {
+    await expect(this.page.getByText(produit, { exact: true })).toHaveCount(0);
   }
 
   async voitLErreur(erreur: Erreur) {
@@ -72,5 +93,39 @@ export class PlaywrightSauceDemo implements SauceDemo {
 
   async leTotalDesArticlesEst(montant: number) {
     await expect(this.page.getByTestId('subtotal-label')).toHaveText(`Item total: $${montant.toFixed(2)}`);
+  }
+
+  async trierParNomDecroissant() {
+    await this.page.getByTestId('product-sort-container').selectOption('za');
+  }
+
+  async trierParPrixDecroissant() {
+    await this.page.getByTestId('product-sort-container').selectOption('hilo');
+  }
+
+  async voitLesProduitsDansLOrdreDesNomsDecroissants() {
+    await expect(this.page.getByTestId('inventory-item-name')).toHaveText([
+      'Test.allTheThings() T-Shirt (Red)',
+      'Sauce Labs Onesie',
+      'Sauce Labs Fleece Jacket',
+      'Sauce Labs Bolt T-Shirt',
+      'Sauce Labs Bike Light',
+      'Sauce Labs Backpack',
+    ]);
+  }
+
+  async voitLesProduitsDansLOrdreDesPrixDecroissants() {
+    await expect(this.page.getByTestId('inventory-item-price')).toHaveText([
+      '$49.99',
+      '$29.99',
+      '$15.99',
+      '$15.99',
+      '$9.99',
+      '$7.99',
+    ]);
+  }
+
+  async voitLaConfirmationDeCommande() {
+    await expect(this.page.getByTestId('complete-header')).toHaveText('Thank you for your order!');
   }
 }
