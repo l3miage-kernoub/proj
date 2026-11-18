@@ -8,14 +8,27 @@ export type Produit =
   | 'Sauce Labs Onesie'
   | 'Test.allTheThings() T-Shirt (Red)';
 
-export type Erreur = 'compte bloqué';
+export type Erreur = 'compte bloqué' | 'identifiants incorrects' | 'code postal obligatoire';
+
+export interface Coordonnees {
+  prenom?: string;
+  nom?: string;
+  codePostal?: string;
+}
 
 export interface SauceDemo {
   ouvrirLaBoutique(): Promise<void>;
   seConnecter(utilisateur: Utilisateur): Promise<void>;
+  seConnecterAvecLeMotDePasse(utilisateur: Utilisateur, motDePasse: string): Promise<void>;
   ajouterAuPanier(produit: Produit): Promise<void>;
+  consulterLePanier(): Promise<void>;
+  commencerLaCommande(): Promise<void>;
+  renseignerMesCoordonnees(coordonnees: Coordonnees): Promise<void>;
+  validerMesCoordonnees(): Promise<void>;
 
+  voitLaPageDeConnexion(): Promise<void>;
   voitLeCatalogue(): Promise<void>;
   voitLErreur(erreur: Erreur): Promise<void>;
   laPastilleDuPanierIndique(nombre: number): Promise<void>;
+  leTotalDesArticlesEst(montant: number): Promise<void>;
 }
